@@ -1,3 +1,36 @@
+/* style.css */
+
+/* Table of Contents
+1.  Global Resets & Variables
+2.  Base Typography & Body Styles
+3.  Layout & Container Styles
+4.  Navigation Bar (Header)
+5.  Hero Section
+6.  Button Styles
+7.  Card Styles (Car Listings, etc.)
+8.  Form Styles
+9.  Modal Styles
+10. Footer Styles
+11. Page-Specific Styles
+    - Index Page (Featured Cars, Testimonials, Sell Your Car Teaser)
+    - Cars Page (Filters, Car Grid)
+    - Compare Page (Selection, Comparison Table)
+    - Cart Page (Cart Items, Summary)
+    - Login/Register Page
+    - About Page
+    - Contact Page
+    - Admin Page (Basic Structure)
+12. Interactive Elements & Animations
+    - Hover States
+    - Focus States
+    - Transitions & Keyframe Animations
+13. Chat Widget Styles
+14. Utility Classes
+15. Accessibility Enhancements
+16. Responsive Design (Media Queries)
+    - Tablet
+    - Mobile
+*/
 
 /* 1. Global Resets & Variables
 -------------------------------------------------------------------------------- */
@@ -124,6 +157,7 @@ hr {
     background-color: var(--border-color);
     margin: var(--spacing-lg) 0;
 }
+
 /* 3. Layout & Container Styles
 -------------------------------------------------------------------------------- */
 .container {
@@ -235,6 +269,8 @@ hr {
     padding: 0;
     height: 100%;
 }
+
+
 /* Styling for individual list items <li> */
 #navbar nav ul li {
     display: flex; /* Allows anchor inside to fill height if needed */
@@ -388,6 +424,8 @@ hr {
     color: var(--text-color-light);
     border-color: var(--primary-color);
 }
+
+
 /* == Responsive Styles for Navbar (to be placed in your @media query) == */
 /* Example: Inside @media (max-width: 992px) { ... } in your main style.css */
 /*
@@ -477,6 +515,8 @@ hr {
 */
 /* ========================================================================== */
 
+
+
 /* 5. Hero Section
 -------------------------------------------------------------------------------- */
 .hero-section {
@@ -559,6 +599,7 @@ hr {
         transform: translateY(0);
     }
 }
+
 /* 6. Button Styles
 -------------------------------------------------------------------------------- */
 .btn {
@@ -1184,6 +1225,7 @@ textarea.form-control {
     border-top: 1px solid rgba(255, 255, 255, 0.2); /* Subtle separator */
     font-size: 0.85rem; /* ~13px */
 }
+
 
 /* 11. Page-Specific Styles
 -------------------------------------------------------------------------------- */
@@ -2247,38 +2289,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
         font-size: 0.9rem;
     }
 }
-.testimonial-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); /* Responsive columns */
-    grid-gap: 20px; /* Adjust gap as needed */
-    padding: 20px;
-}
 
-.testimonial-item {
-    /* Add any specific styling for the items here */
-}
-
-.testimonial-card {
-    background-color: #f9f9f9;
-    padding: 20px;
-    border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.testimonial-card blockquote {
-    font-style: italic;
-    color: #333;
-}
-
-.testimonial-card .author {
-    font-weight: bold;
-    color: #555;
-}
-
-.testimonial-card .text-muted {
-    color: #777;
-    font-size: 0.9em;
-}
 /* 
 .featured-cars-slider {
     position: relative;

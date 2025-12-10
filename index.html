@@ -3,11 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="RetroRides - The premier marketplace for classic, exotic, and luxury vintage automobiles. Discover, buy, or sell timeless automotive masterpieces.">
+    <meta name="keywords" content="vintage cars, classic cars, luxury cars, exotic cars, car marketplace, buy vintage cars, sell vintage cars, Tesla-inspired design">
     <title>RetroRides - Premier Classic Car Marketplace</title>
+
+    <!-- Stylesheets -->
     <link rel="stylesheet" href="styles/styles.css">
 
     <!-- Font Awesome (for icons - ensure you have a kit or CDN link) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
     <!-- Favicon (replace with your actual favicon files) -->
     <link rel="icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -20,7 +25,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
 
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="styles/styles.css">
     <!-- Swiper.js JS -->
     <script src="https://unpkg.com/swiper@8/swiper-bundle.min.js"></script>
     <!-- jQuery (for Bootstrap and other JS functionality) -->
@@ -28,17 +33,20 @@
     <!-- Bootstrap JS (optional, if using Bootstrap components) -->
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.bundle.min.js"></script>
     <!-- Custom JavaScript -->
-    <script src="script.js"></script>
+    <script src="js/script.js"></script>
     <!-- Chat Widget CSS -->
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="chat-widget.css">
     <!-- Chat Widget JS -->
-    <script src="script.js"></script>
+    <script src="chat-widget.js"></script>
     <!-- Custom JavaScript for Swiper -->
-     
+
+    
+
 
 </head>
 <body id="page-index">
-     <!-- ======== Header (Navigation Bar) ======== -->
+
+        <!-- ======== Header (Navigation Bar) ======== -->
     <header id="navbar">
         <div class="container"> <!-- CSS for #navbar .container makes this display:flex -->
             <div class="logo">
@@ -69,6 +77,8 @@
         </div>
     </header>
 
+
+
     <!-- ======== Hero Section ======== -->
     <section class="hero-section">
         <!--
@@ -90,6 +100,7 @@
             </div>
         </div>
     </section>
+
     <!-- ======== Brand Introduction / Value Proposition ======== -->
     <section id="brand-intro" class="section section-light scroll-fade-in">
         <div class="container">
@@ -122,7 +133,7 @@
         </div>
     </section>
 
-    <!-- ======== Featured Cars Section - SWIPER CAROUSEL ======== -->
+  <!-- ======== Featured Cars Section - SWIPER CAROUSEL ======== -->
 <section id="featured-cars" class="section section-medium scroll-fade-in">
     <div class="container">
         <h2 class="section-title text-center">Featured Masterpieces</h2>
@@ -201,7 +212,12 @@
     </div>
 </section>
 
- <!-- ======== "Why Choose Us?" Section (Alternative Layout) ======== -->
+
+
+
+
+
+    <!-- ======== "Why Choose Us?" Section (Alternative Layout) ======== -->
     <section id="why-us" class="section section-light scroll-fade-in">
         <div class="container">
             <h2 class="section-title text-center">The RetroRides Difference</h2>
@@ -234,44 +250,46 @@
 
     <!-- ======== Testimonials Section ======== -->
     <section id="testimonials" class="section section-dark scroll-fade-in">
-    <div class="container">
-        <h2 class="section-title text-center">Voices of Our Collectors</h2>
-        <p class="text-center lead mb-5" style="color: rgba(255,255,255,0.8);">Hear from enthusiasts who found their automotive dreams with us.</p>
-        <div class="testimonial-grid"> <!-- Changed from row to testimonial-grid -->
-            <div class="testimonial-item">
-                <div class="testimonial-card">
-                    <blockquote>
-                        <i class="fas fa-quote-left fa-2x text-primary mb-3"></i>
-                        RetroRides helped me find my dream 1965 Mustang with ease and exceptional service. The car was even better than described. Truly a game changer for collectors!
-                    </blockquote>
-                    <p class="author">James P., California</p>
-                    <p class="text-muted small">Purchased: 1965 Ford Mustang</p>
+        <div class="container">
+            <h2 class="section-title text-center">Voices of Our Collectors</h2>
+            <p class="text-center lead mb-5" style="color: rgba(255,255,255,0.8);">Hear from enthusiasts who found their automotive dreams with us.</p>
+            <div class="testimonial-carousel row"> <!-- Basic row for now, JS can make it a carousel -->
+                <div class="col-md-4 mb-4 testimonial-item">
+                    <div class="testimonial-card">
+                        <blockquote>
+                            <i class="fas fa-quote-left fa-2x text-primary mb-3"></i>
+                            RetroRides helped me find my dream 1965 Mustang with ease and exceptional service. The car was even better than described. Truly a game changer for collectors!
+                        </blockquote>
+                        <p class="author">James P., California</p>
+                        <p class="text-muted small">Purchased: 1965 Ford Mustang</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4 testimonial-item">
+                    <div class="testimonial-card">
+                        <blockquote>
+                            <i class="fas fa-quote-left fa-2x text-primary mb-3"></i>
+                            The quality and reliability of the cars offered by RetroRides is unmatched. Their inspection process is thorough, and the team is incredibly knowledgeable. I am a happy repeat customer!
+                        </blockquote>
+                        <p class="author">Sarah L., New York</p>
+                        <p class="text-muted small">Purchased: 1958 Porsche 356A</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4 testimonial-item">
+                    <div class="testimonial-card">
+                        <blockquote>
+                            <i class="fas fa-quote-left fa-2x text-primary mb-3"></i>
+                            Fantastic platform with excellent customer support. They handled my consignment expertly and found a great new home for my beloved classic. I recommend RetroRidesto all car enthusiasts.
+                        </blockquote>
+                        <p class="author">Michael B., Florida</p>
+                        <p class="text-muted small">Sold: 1972 Jaguar E-Type</p>
+                    </div>
                 </div>
             </div>
-            <div class="testimonial-item">
-                <div class="testimonial-card">
-                    <blockquote>
-                        <i class="fas fa-quote-left fa-2x text-primary mb-3"></i>
-                        The quality and reliability of the cars offered by RetroRides is unmatched. Their inspection process is thorough, and the team is incredibly knowledgeable. I am a happy repeat customer!
-                    </blockquote>
-                    <p class="author">Sarah L., New York</p>
-                    <p class="text-muted small">Purchased: 1958 Porsche 356A</p>
-                </div>
-            </div>
-            <div class="testimonial-item">
-                <div class="testimonial-card">
-                    <blockquote>
-                        <i class="fas fa-quote-left fa-2x text-primary mb-3"></i>
-                        Fantastic platform with excellent customer support. They handled my consignment expertly and found a great new home for my beloved classic. I recommend RetroRidesto all car enthusiasts.
-                    </blockquote>
-                    <p class="author">Michael B., Florida</p>
-                    <p class="text-muted small">Sold: 1972 Jaguar E-Type</p>
-                </div>
-            </div>
+            <!-- Add carousel controls here if implementing a JS carousel -->
         </div>
-    </div>
-</section>
-<!-- ======== "Sell Your Car" Teaser Section ======== -->
+    </section>
+
+    <!-- ======== "Sell Your Car" Teaser Section ======== -->
     <section id="sell-your-car-teaser" class="section section-primary scroll-fade-in text-center">
         <div class="container">
             <h2 class="section-title">Entrust Us With Your Legacy</h2>
@@ -320,7 +338,7 @@
                 <div class="footer-column">
                     <h5>Contact Us</h5>
                     <address>
-                        <p><i class="fas fa-map-marker-alt"></i> 1234 Classic Lane, Dhaka, BANGLADESH</p>
+                        <p><i class="fas fa-map-marker-alt"></i> 1234 Classic Lane, Car City, USA</p>
                         <p><i class="fas fa-phone"></i> <a href="tel:+15551234567">+1 (555) 123-4567</a></p>
                         <p><i class="fas fa-envelope"></i> <a href="mailto:support@vintagerides.com">support@vintagerides.com</a></p>
                         <p><i class="fas fa-clock"></i> Mon - Fri: 9:00 AM - 6:00 PM</p>
@@ -376,12 +394,12 @@
             </div>
         </div>
     
-<!-- JavaScript files -->
+
+    <!-- JavaScript files -->
     <script src="js/script.js"></script>
     <script>
         // Small inline script to set current year in footer
         document.getElementById('current-year').textContent = new Date().getFullYear();
     </script>
-    
 </body>
 </html>
