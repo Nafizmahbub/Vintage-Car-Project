@@ -83,8 +83,20 @@ function cacheDOMElements() {
     console.log("DOM Elements Cached.");
 }
 
+//let allCars = [];
+
+/*fetch("backend/list_cars.php")
+  .then(res => res.json())
+  .then(cars => {
+    allCars = cars;
+    renderFeaturedCars(allCars);
+    renderCarsPage(allCars);
+    initComparePage(allCars);
+  });
+*/
+
 // 2. Mock Data (Cars)
-// -----------------------------------------------------------------------------
+/*
 const mockCarsData = [
     { id: 1, make: 'Chevrolet', model: 'Bel Air', year: 1957, price: 65000, mileage: 45000, engine: 'V8', image: 'https://cdn.dealeraccelerate.com/car/1/802/53919/1920x1440/w/1956-chevrolet-bel-air', description: 'Iconic American classic with stunning fins and chrome.', status: 'Available', badge: 'Featured' },
     { id: 2, make: 'Ford', model: 'Mustang Shelby GT500', year: 1967, price: 180000, mileage: 22000, engine: 'V8 Big-Block', image: 'https://cdn.dealeraccelerate.com/rkm/1/8238/561375/1920x1440/1967-ford-mustang-shelby-gt500-tribute', description: 'A legendary muscle car with raw power and timeless appeal.', status: 'Available' },
@@ -99,6 +111,7 @@ const mockCarsData = [
     { id: 11, make: 'Lancia', model: 'Stratos HF Stradale', year: 1975, price: 450000, mileage: 35000, engine: 'V6 (Ferrari Dino)', image: 'https://www.designboom.com/twitterimages/uploads/2021/09/1975-lancia-stratos-HF-stradale-designboom-fb.jpg', description: 'Legendary rally champion with a distinctive wedge shape.', status: 'Sold', badge: 'Sold' },
     { id: 12, make: 'Toyota', model: '2000GT', year: 1967, price: 750000, mileage: 40000, engine: 'Inline-6', image: 'https://media.goodingco.com/image/upload/c_fill,g_auto,q_90,w_1800/v1/Prod/PB23_Pebble%20Beach%20Auctions%202023/659_1967%20Toyota%202000%20GT/1967_Toyota_2000_GT_2_ask2xw', description: 'Japan\'s first supercar, known for its beauty and refinement.', status: 'Available' },
 ];
+*/
 
 // 3. Utility Functions
 // -----------------------------------------------------------------------------
@@ -488,7 +501,7 @@ function initializeFeaturedCarsSwiper() {
 // Cars Page
 function initializeCarsPage() {
     if (!DOMElements.carListingsContainer) { console.warn("Car listings container not found on cars page."); return; }
-    allCars = [...mockCarsData]; // Initialize with full dataset
+   // allCars = [...mockCarsData]; // Initialize with full dataset
     populateFilterDropdowns();
     applyAndSortFilters(); // Initial render with default filters/sort
 
@@ -667,6 +680,7 @@ function initializeComparePage() {
     }
 
     // Ensure allCars is populated (it should be from the global scope)
+    /*
     if (!allCars || allCars.length === 0) {
         // If allCars isn't ready, try to initialize it from mockCarsData
         if (typeof mockCarsData !== 'undefined' && mockCarsData.length > 0) {
@@ -680,6 +694,7 @@ function initializeComparePage() {
             return;
         }
     }
+    */
     
     populateCompareSelectors(); // Call the function to fill the dropdowns
 
@@ -911,40 +926,67 @@ function initializeLoginPage() { // This focuses on tab switching. Form submissi
         });
     }
 
-    // Login form submission
-    const loginForm = $('#login-form');
-    if (loginForm) {
-        loginForm.addEventListener('submit', (event) => {
-            // Validation is now global via initializeForms
-            // If validation passes (implicitly by not being prevented by initializeForms)...
-            if (event.defaultPrevented) return; // If validateForm already prevented it.
-            event.preventDefault(); // Still prevent default for simulation
+   // REAL Login form submission
+const loginForm = $('#login-form');
+if (loginForm) {
+  loginForm.addEventListener('submit', async (event) => {
+    if (event.defaultPrevented) return;
+    event.preventDefault();
 
-            // SIMULATE SUCCESSFUL LOGIN:
-            const userEmailInput = loginForm.querySelector('#login-email');
-            const userEmail = userEmailInput ? userEmailInput.value : 'test@example.com';
-            let userName = "Valued User";
-            if (userEmail.includes('@')) {
-                userName = userEmail.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-            }
-            const mockUser = { email: userEmail, name: userName, id: 'user-' + Date.now() };
-            localStorage.setItem('loggedInVintageUser', JSON.stringify(mockUser));
-            alert('Login successful! Redirecting to your profile...');
-            window.location.href = 'user.html';
-        });
+    try {
+      const res = await fetch('backend/login.php', {
+        method: 'POST',
+        body: new FormData(loginForm),
+        credentials: 'same-origin'
+      });
+
+      const data = await res.json();
+      alert(data.message);
+
+     if (data.ok) {
+  if (data.user.role === "admin") {
+    window.location.href = "admin_cars.php";
+
+  } else {
+    window.location.href = "user.html";
+  }
+}
+
+
+    } catch (err) {
+      alert("Server error. Please try again.");
+      console.log(err);
     }
+  });
+}
+
     
-    // Registration form submission
-    const registerForm = $('#register-form');
-    if(registerForm){
-        registerForm.addEventListener('submit', (event) => {
-            if (event.defaultPrevented) return;
-            event.preventDefault();
-            alert("Registration successful (simulation)! Please login.");
-            const loginTabButton = $('#login-tab-btn');
-            if (loginTabButton) loginTabButton.click(); 
-        });
+    // REAL Registration form submission
+const registerForm = $('#register-form');
+if (registerForm) {
+  registerForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    try {
+      const res = await fetch('backend/register.php', {
+        method: 'POST',
+        body: new FormData(registerForm),
+      });
+
+      const data = await res.json();
+      alert(data.message);
+
+      if (data.ok) {
+        registerForm.reset();
+        const loginTabButton = $('#login-tab-btn');
+        if (loginTabButton) loginTabButton.click();
+      }
+    } catch (err) {
+      alert("Server error. Please try again.");
     }
+  });
+}
+
     console.log("Login page tab system initialized.");
 }
 
@@ -996,116 +1038,236 @@ function initializeContactPage() {
 
 
 // 7. DOMContentLoaded Event Listener (Main Execution)
-// -----------------------------------------------------------------------------
+
 document.addEventListener('DOMContentLoaded', () => {
-    console.log('Vintage Rides JS Initializing...');
-    cacheDOMElements();
-    updateUserLoginStateInNavbar(); 
-    
-    initializeNavbar();
-    initializeModals();
-    initializeForms(); // Global form setup
-    initializeChatWidget();
-    initializeScrollAnimations();
-    initializeSmoothScroll();
+  console.log('Vintage Rides JS Initializing...');
+  cacheDOMElements();
+  updateUserLoginStateInNavbar();
 
-    const bodyId = document.body.id;
-    switch (bodyId) {
-// In your DOMContentLoaded event listener
-        case 'page-index':
-            initializeIndexPage();
-            initializeFeaturedCarsSwiper(); // Add this line
-            break;
-        case 'page-login':
-            initializeLoginPage(); // Handles tabs and specific login/reg form submission logic
-            break;
-        case 'page-cars':
-            initializeCarsPage();
-            break;
-        case 'page-compare':
-            initializeComparePage();
-            break;
-        case 'page-cart':
-            initializeCartPage();
-            break;
-        case 'page-contact':
-            initializeContactPage();
-            break;
-        // User.html has its own inline script
-    }
-    updateActiveNavLink(); // Call after all other initializations that might affect nav
-    updateCartIconCounter(); // Initial cart count on page load
+  initializeNavbar();
+  initializeModals();
+  initializeForms(); 
+  initializeChatWidget();
+  initializeScrollAnimations();
+  initializeSmoothScroll();
 
-    const currentYearSpan = document.getElementById('current-year');
-    if (currentYearSpan) currentYearSpan.textContent = new Date().getFullYear();
+  const bodyId = document.body.id;
+
+  switch (bodyId) {
+    case 'page-index':
+      initializeIndexPage();
+      initializeFeaturedCarsSwiper();
+      initSlider(); 
+      break;
+
+    case 'page-login':
+      initializeLoginPage();
+      break;
+
+    case 'page-cars':
+      initializeCarsPage();
+      break;
+
+    case 'page-compare':
+      initializeComparePage();
+      break;
+
+    case 'page-cart':
+      initializeCartPage();
+      break;
+
+    case 'page-contact':
+      initializeContactPage();
+      break;
+  }
+
+  updateActiveNavLink();
+  updateCartIconCounter();
+
+  const currentYearSpan = document.getElementById('current-year');
+  if (currentYearSpan) currentYearSpan.textContent = new Date().getFullYear();
+
+  console.log("Vintage Rides JS Initialized and Ready.");
+});
 
 
-    // Ensure the DOM is ready
-document.addEventListener('DOMContentLoaded', () => {
-    const sliderInner = document.querySelector('.slider-inner');
-    const cars = document.querySelectorAll('.car-item');
-    const prevBtn = document.querySelector('.slider-btn.prev');
-    const nextBtn = document.querySelector('.slider-btn.next');
-    
-    let currentIndex = 0;
+function initSlider() {
+  const sliderInner = document.querySelector('.slider-inner');
+  const cars = document.querySelectorAll('.car-item');
+  const prevBtn = document.querySelector('.slider-btn.prev');
+  const nextBtn = document.querySelector('.slider-btn.next');
 
-    // Function to update the center car and apply the effect
-    function updateSlider() {
-        cars.forEach((car, index) => {
-            car.classList.remove('center', 'prev', 'next');
-            if (index === currentIndex) {
-                car.classList.add('center');
-            } else if (index === currentIndex - 1 || (currentIndex === 0 && index === cars.length - 1)) {
-                car.classList.add('prev');
-            } else if (index === currentIndex + 1 || (currentIndex === cars.length - 1 && index === 0)) {
-                car.classList.add('next');
-            }
-        });
+  if (!sliderInner || cars.length === 0 || !prevBtn || !nextBtn) return;
 
-        // Move the slider to the correct position
-        const offset = -currentIndex * (cars[0].offsetWidth + 30); // 30 is the margin
-        sliderInner.style.transform = `translateX(${offset}px)`;
-    }
+  let currentIndex = 0;
 
-    // Next button click handler
-    nextBtn.addEventListener('click', () => {
-        currentIndex = (currentIndex + 1) % cars.length;
-        updateSlider();
+  function updateSlider() {
+    cars.forEach((car, index) => {
+      car.classList.remove('center', 'prev', 'next');
+
+      if (index === currentIndex) {
+        car.classList.add('center');
+      } else if (
+        index === currentIndex - 1 ||
+        (currentIndex === 0 && index === cars.length - 1)
+      ) {
+        car.classList.add('prev');
+      } else if (
+        index === currentIndex + 1 ||
+        (currentIndex === cars.length - 1 && index === 0)
+      ) {
+        car.classList.add('next');
+      }
     });
 
-    // Previous button click handler
-    prevBtn.addEventListener('click', () => {
-        currentIndex = (currentIndex - 1 + cars.length) % cars.length;
-        updateSlider();
-    });
+    const offset = -currentIndex * (cars[0].offsetWidth + 30);
+    sliderInner.style.transform = `translateX(${offset}px)`;
+  }
 
-    // Enable mouse drag functionality
-    let isDragging = false;
-    let startX;
-    
-    sliderInner.addEventListener('mousedown', (e) => {
-        isDragging = true;
-        startX = e.pageX;
-        sliderInner.style.cursor = 'grabbing';
-    });
-
-    window.addEventListener('mousemove', (e) => {
-        if (!isDragging) return;
-        const moveX = e.pageX - startX;
-        sliderInner.style.transform = `translateX(${moveX}px)`;
-    });
-
-    window.addEventListener('mouseup', () => {
-        if (!isDragging) return;
-        isDragging = false;
-        sliderInner.style.cursor = 'grab';
-        updateSlider(); // Reset the position of the cars after dragging
-    });
-
-    // Initialize the first car
+  nextBtn.addEventListener('click', () => {
+    currentIndex = (currentIndex + 1) % cars.length;
     updateSlider();
+  });
+
+  prevBtn.addEventListener('click', () => {
+    currentIndex = (currentIndex - 1 + cars.length) % cars.length;
+    updateSlider();
+  });
+
+  updateSlider();
+}
+
+// Auth helpers (Navbar + Protected Pages)
+async function getMe() {
+  try {
+    const res = await fetch('backend/me.php', { credentials: 'same-origin' });
+    return await res.json();
+  } catch (e) {
+    return { ok: false };
+  }
+}
+
+async function updateNavbarAuth() {
+  const authLink = document.getElementById('nav-auth-link');
+  if (!authLink) return;
+
+  const data = await getMe();
+
+  if (data.ok) {
+    authLink.textContent = 'My Profile';
+    authLink.href = 'user.html';
+  } else {
+    authLink.textContent = 'Login / Register';
+    authLink.href = 'login.html';
+  }
+}
+
+async function protectPageIfNotLoggedIn() {
+  const protectedPages = ['page-user', 'page-cart', 'page-admin']; 
+
+
+  if (!protectedPages.includes(document.body.id)) return;
+
+  const data = await getMe();
+  if (!data.ok) {
+    window.location.href = 'login.html';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  updateNavbarAuth();
+  protectPageIfNotLoggedIn();
 });
 
-    
-    console.log("Vintage Rides JS Initialized and Ready.");
+document.addEventListener("DOMContentLoaded", async () => {
+  const cars = await loadCarsFromDB();
+
+  
+  if (!cars || cars.length === 0) {
+    console.warn("No cars found in DB.");
+    return;
+  }
+
+  
+  const pageId = document.body.id; 
+
+  if (pageId === "page-cars") {
+    // Cars page container এ show
+    renderCarsFromDB(cars);
+  }
+
+  if (pageId === "page-index") {
+  renderHomeFeaturedFromDB(cars);
+}
+
+
+  if (pageId === "page-compare") {
+    // Compare dropdown populate
+    initCompareFromDB(cars);
+  }
 });
+
+function renderHomeFeaturedFromDB(cars) {
+  const wrapper = document.getElementById("featured-cars-wrapper");
+  if (!wrapper) return;
+
+  wrapper.innerHTML = "";
+
+  cars.slice(0, 6).forEach(car => {
+    wrapper.innerHTML += `
+      <div class="swiper-slide">
+        <div class="card car-item">
+          <div class="card-badge card-badge-featured">Featured</div>
+          <img src="uploads/${car.image}" alt="${car.car_name}" class="card-img-top">
+          <div class="card-body">
+            <h3 class="card-title">${car.car_name}</h3>
+            <p class="card-subtitle">${car.year} • ${car.brand} • ${car.model}</p>
+            <p class="card-price">৳${car.price}</p>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+
+  if (window.featuredSwiper) {
+    window.featuredSwiper.update();
+  } else {
+    window.featuredSwiper = new Swiper(".featured-cars-swiper", {
+      loop: true,
+      navigation: {
+        nextEl: ".featured-cars-next",
+        prevEl: ".featured-cars-prev",
+      },
+      pagination: {
+        el: ".featured-cars-pagination",
+        clickable: true,
+      },
+    });
+  }
+}
+
+async function updateCartBadge() {
+  const badge = document.getElementById("cart-item-count");
+  if (!badge) return;
+
+  try {
+    const res = await fetch("backend/cart_get.php", { cache: "no-store" });
+    const data = await res.json();
+
+    if (!data.ok) {
+      badge.textContent = "0";
+      return;
+    }
+
+    
+    const count = (data.items || []).reduce((sum, it) => sum + Number(it.qty || 0), 0);
+    badge.textContent = count;
+
+    
+    badge.style.display = count > 0 ? "inline-block" : "none";
+  } catch (e) {
+    badge.textContent = "0";
+  }
+}
+
+document.addEventListener("DOMContentLoaded", updateCartBadge);

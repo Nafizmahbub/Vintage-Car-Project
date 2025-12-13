@@ -282,7 +282,8 @@
     </div>
 
     <!-- JavaScript files -->
-    <script src="js/script.js"></script>
+    <!-- <script src="js/script.js"></script> -->
+
     <script>
         // Small inline script to set current year in footer
         document.getElementById('current-year').textContent = new Date().getFullYear();
@@ -333,5 +334,165 @@
         }
 
     </script>
+  <script>
+let allCars = [];
+
+
+async function loadCars(){
+  const res = await fetch("backend/list_cars.php");
+  allCars = await res.json();
+  renderCars(allCars);
+  populateYearMake(allCars);
+}
+
+
+function renderCars(cars){
+  const container = document.getElementById("car-listings-container");
+  const countEl = document.getElementById("results-count");
+
+  container.innerHTML = "";
+
+  if(!cars || cars.length === 0){
+    container.innerHTML = `<p>No cars match your current criteria. Try adjusting your filters.</p>`;
+    if(countEl) countEl.innerHTML = `Showing all <span class="count-number">0</span> cars.`;
+    return;
+  }
+
+  if(countEl) countEl.innerHTML = `Showing all <span class="count-number">${cars.length}</span> cars.`;
+
+  cars.forEach(car => {
+    container.innerHTML += `
+      <div class="card car-item">
+        <img src="uploads/${car.image}" alt="${car.car_name}" class="card-img-top">
+
+        <div class="card-body">
+          <h3 class="card-title">${car.car_name}</h3>
+          <p class="card-subtitle">${car.year ?? ""} • ${car.brand ?? ""} • ${car.model ?? ""}</p>
+          <p class="card-price">$${car.price}</p>
+
+
+          <div class="card-footer" style="display:flex; gap:10px; margin-top:12px;">
+            <a class="btn btn-primary btn-sm" href="car_details.html?id=${car.id}">
+              View Details
+            </a>
+
+            <button class="btn btn-secondary btn-sm" onclick="addToCart(${car.id})">
+              Add to Cart
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+}
+
+
+function populateYearMake(cars){
+  const yearSelect = document.getElementById("filter-year");
+  const makeSelect = document.getElementById("filter-make");
+
+  // year
+  const years = [...new Set(cars.map(c => c.year).filter(Boolean))].sort((a,b)=>a-b);
+  yearSelect.innerHTML = `<option value="all">All Years</option>` +
+    years.map(y => `<option value="${y}">${y}</option>`).join("");
+
+  // make/brand
+  const makes = [...new Set(cars.map(c => c.brand).filter(Boolean))].sort();
+  makeSelect.innerHTML = `<option value="all">All Makes</option>` +
+    makes.map(m => `<option value="${m}">${m}</option>`).join("");
+}
+
+// 4) Apply filter
+function applyFilters(){
+  const search = document.getElementById("search-term").value.trim().toLowerCase();
+  const price = document.getElementById("filter-price").value;
+  const year = document.getElementById("filter-year").value;
+  const make = document.getElementById("filter-make").value;
+  const sort = document.getElementById("filter-sort").value;
+
+  let filtered = allCars.slice();
+
+  // search
+  if(search){
+    filtered = filtered.filter(c =>
+      (c.car_name || "").toLowerCase().includes(search) ||
+      (c.brand || "").toLowerCase().includes(search) ||
+      (c.model || "").toLowerCase().includes(search) ||
+      String(c.year || "").includes(search)
+    );
+  }
+
+  
+  if(price !== "all"){
+    // example mapping
+    const p = (x)=>Number(x)||0;
+    if(price === "under50k") filtered = filtered.filter(c => p(c.price) < 50000);
+    if(price === "50k-100k") filtered = filtered.filter(c => p(c.price) >= 50000 && p(c.price) <= 100000);
+    if(price === "100k-250k") filtered = filtered.filter(c => p(c.price) >= 100000 && p(c.price) <= 250000);
+    if(price === "250k-500k") filtered = filtered.filter(c => p(c.price) >= 250000 && p(c.price) <= 500000);
+    if(price === "over500k") filtered = filtered.filter(c => p(c.price) > 500000);
+  }
+
+  // year
+  if(year !== "all"){
+    filtered = filtered.filter(c => String(c.year) === String(year));
+  }
+
+  // make
+  if(make !== "all"){
+    filtered = filtered.filter(c => String(c.brand) === String(make));
+  }
+
+  // sort
+  if(sort === "price-asc") filtered.sort((a,b)=> (a.price-b.price));
+  if(sort === "price-desc") filtered.sort((a,b)=> (b.price-a.price));
+  if(sort === "year-asc") filtered.sort((a,b)=> (a.year-b.year));
+  if(sort === "year-desc") filtered.sort((a,b)=> (b.year-a.year));
+  if(sort === "make-asc") filtered.sort((a,b)=> String(a.brand).localeCompare(String(b.brand)));
+
+  renderCars(filtered);
+}
+
+// 5) reset filter
+function resetFilters(){
+  document.getElementById("car-filters-form").reset();
+  renderCars(allCars);
+}
+
+
+async function addToCart(carId){
+  const fd = new FormData();
+  fd.append("car_id", carId);
+  fd.append("qty", 1);
+
+  const res = await fetch("backend/cart_add.php", { method:"POST", body: fd });
+  const data = await res.json();
+
+  if (data.ok) {
+    if (typeof updateCartBadge === "function") await updateCartBadge();
+    window.location.href = "cart.html";
+  } else {
+    alert(data.message || "Add to cart failed");
+  }
+}
+
+// 7) form submit handler connect
+document.addEventListener("DOMContentLoaded", () => {
+  loadCars();
+
+  const form = document.getElementById("car-filters-form");
+  form.addEventListener("submit", (e)=>{
+    e.preventDefault();
+    applyFilters();
+  });
+
+  document.getElementById("reset-filters-btn").addEventListener("click", (e)=>{
+    e.preventDefault();
+    resetFilters();
+  });
+});
+</script>
+
+  
 </body>
 </html>

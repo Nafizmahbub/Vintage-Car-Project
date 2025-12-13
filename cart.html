@@ -149,7 +149,7 @@
                                 <div id="promo-feedback" class="form-feedback mt-1"></div>
                             </div>
 
-                            <button id="checkout-btn" class="btn btn-primary btn-lg w-100" disabled>
+                            <button id="checkout-btn" class="btn btn-primary btn-lg w-100">
                                 <i class="fas fa-lock"></i> Proceed to Secure Checkout
                             </button>
                             <p class="text-muted small mt-3 text-center">
@@ -293,7 +293,7 @@
     </div>
 
     <!-- JavaScript files -->
-    <script src="js/script.js"></script>
+      
     <script>
         // Small inline script to set current year in footer
         document.getElementById('current-year').textContent = new Date().getFullYear();
@@ -321,5 +321,103 @@
             });
         }
     </script>
+
+    <script>
+fetch("backend/cart_get.php")
+  .then(r => r.json())
+  .then(d => {
+    const tbody = document.getElementById("cart-items-container");
+    const subtotalEl = document.getElementById("cart-subtotal");
+    const totalEl = document.getElementById("cart-total");
+    const taxEl = document.getElementById("cart-tax");
+    const checkoutBtn = document.getElementById("checkout-btn");
+
+    if (!tbody) return;
+
+    if (!d.ok) {
+      tbody.innerHTML = `<tr><td colspan="6" class="text-center p-5">Cart load failed</td></tr>`;
+      return;
+    }
+
+    if (d.items.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" class="text-center p-5">Your cart is currently empty. <a href="cars.html">Browse cars</a>.</td></tr>`;
+      if (subtotalEl) subtotalEl.textContent = "$0";
+      if (taxEl) taxEl.textContent = "$0";
+      if (totalEl) totalEl.textContent = "$0";
+      if (checkoutBtn) checkoutBtn.disabled = true;
+      return;
+    }
+
+    tbody.innerHTML = d.items.map(it => `
+      <tr class="cart-item-row">
+        <td><img src="uploads/${it.image}" alt="${it.car_name}" class="cart-item-image" style="width:80px"></td>
+
+        <td>
+          <strong>${it.car_name}</strong><br>
+          <small>Qty: <span id="qty-label-${it.id}">${it.qty}</span></small>
+        </td>
+
+        <td>$${it.price}</td>
+
+        <td>
+          <div style="display:flex; gap:8px; align-items:center; justify-content:center;">
+            <button class="btn btn-sm btn-outline-dark" onclick="changeQty(${it.id}, ${it.qty - 1})">-</button>
+            <span style="min-width:24px; text-align:center;">${it.qty}</span>
+            <button class="btn btn-sm btn-outline-dark" onclick="changeQty(${it.id}, ${it.qty + 1})">+</button>
+          </div>
+        </td>
+
+        <td>$${it.line_total}</td>
+
+        <td>
+          <button class="btn btn-danger btn-sm" onclick="changeQty(${it.id}, 0)">
+            Remove
+          </button>
+        </td>
+      </tr>
+    `).join("");
+
+    const subtotal = Number(d.total) || 0;
+    const tax = subtotal * 0.08;
+    const grand = subtotal + tax;
+
+    if (subtotalEl) subtotalEl.textContent = "$" + subtotal.toFixed(2);
+    if (taxEl) taxEl.textContent = "$" + tax.toFixed(2);
+    if (totalEl) totalEl.textContent = "$" + grand.toFixed(2);
+    if (checkoutBtn) checkoutBtn.disabled = false;
+  })
+  .catch(err => {
+    console.error(err);
+    const tbody = document.getElementById("cart-items-container");
+    if (tbody) tbody.innerHTML = `<tr><td colspan="6" class="text-center p-5">Error loading cart</td></tr>`;
+  });
+
+async function changeQty(carId, newQty) {
+  const fd = new FormData();
+  fd.append("car_id", carId);
+  fd.append("qty", newQty);
+
+  const res = await fetch("backend/cart_update.php", { method:"POST", body: fd });
+  const data = await res.json();
+
+  if (!data.ok) {
+    alert(data.message || "Failed to update quantity");
+    return;
+  }
+
+  location.reload();
+}
+</script>
+<script>
+const checkoutBtn = document.getElementById("checkout-btn");
+
+if (checkoutBtn) {
+  checkoutBtn.addEventListener("click", () => {
+    window.location.href = "checkout.html";
+  });
+}
+</script>
+
+
 </body>
 </html>

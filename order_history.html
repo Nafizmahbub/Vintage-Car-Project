@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My Orders</title>
+  <link rel="stylesheet" href="styles/styles.css">
+</head>
+<body>
+
+<h2>My Orders</h2>
+
+<table border="1" cellpadding="10">
+  <thead>
+    <tr>
+      <th>Order ID</th>
+      <th>Total</th>
+      <th>Status</th>
+      <th>Date</th>
+    </tr>
+  </thead>
+  <tbody id="ordersBody">
+    <tr><td colspan="4">Loading...</td></tr>
+  </tbody>
+</table>
+
+<script>
+fetch("backend/orders_list.php")
+  .then(res => res.json())
+  .then(data => {
+    const tbody = document.getElementById("ordersBody");
+
+    if (!data.ok) {
+      tbody.innerHTML = `<tr><td colspan="4">${data.message}</td></tr>`;
+      return;
+    }
+
+    if (data.orders.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="4">No orders found</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = data.orders.map(o => `
+      <tr>
+        <td>${o.id}</td>
+        <td>৳${o.total_amount}</td>
+        <td>${o.status}</td>
+        <td>${o.created_at}</td>
+      </tr>
+    `).join("");
+  });
+</script>
+
+</body>
+</html>

@@ -22,7 +22,7 @@
 
     <style>
         /* User Profile Page Specific Styles (can be merged into style.css later if preferred) */
-        body#page-user-profile {
+        body#page-user {
             background-color: var(--background-medium);
             padding-top: var(--header-height); /* Account for fixed public header */
         }
@@ -68,8 +68,8 @@
             background-color: var(--primary-color);
             color: var(--text-color-light);
         }
-        .user-dashboard-sidebar .nav-link.logout-link:hover {
-            background-color: darken(var(--primary-color), 10%);
+       .user-dashboard-sidebar .nav-link.logout-link:hover {
+        background-color: #0b5ed7;
         }
 
         .user-dashboard-content {
@@ -117,7 +117,7 @@
         }
     </style>
 </head>
-<body id="page-user-profile">
+<body id="page-user">
 
     <!-- ======== Header (Navigation Bar) - Same as other pages ======== -->
     <header id="navbar">
@@ -418,136 +418,45 @@
 
     <!-- JavaScript files -->
     <script src="js/script.js"></script>
-    <script>
-        // User Profile Page Specific JavaScript
-        document.addEventListener('DOMContentLoaded', () => {
-            // Check login state (simulated)
-            const loggedInUser = JSON.parse(localStorage.getItem('loggedInVintageUser'));
-            if (!loggedInUser) {
-                // If not logged in, redirect to login page
-                // window.location.href = 'login.html';
-                // For demo, just show a message if direct access
-                document.querySelector('.user-dashboard-layout').innerHTML = 
-                    '<div class="container text-center p-5"><p class="lead">Please <a href="login.html">login</a> to view your profile.</p></div>';
-                document.getElementById('user-dashboard-greeting').textContent = "Access Denied";
-                return;
-            }
 
-            // Populate user greeting
-            document.getElementById('user-dashboard-greeting').textContent = `Welcome, ${loggedInUser.name || 'Valued User'}!`;
-            // Populate profile form (if data was stored)
-            if(document.getElementById('profile-fullname')) document.getElementById('profile-fullname').value = loggedInUser.name || 'John Doe';
-            if(document.getElementById('profile-email')) document.getElementById('profile-email').value = loggedInUser.email || 'john.doe@example.com';
+   <script>
+document.addEventListener('DOMContentLoaded', async () => {
+  try {
+    const res = await fetch('backend/me.php', { credentials: 'same-origin' });
+    const data = await res.json();
 
+    if (!data.ok) {
+      window.location.href = 'login.html';
+      return;
+    }
 
-            const userNavLinks = document.querySelectorAll('.user-nav-link');
-            const userProfileSections = document.querySelectorAll('.user-profile-section');
+    const user = data.user;
 
-            function showUserProfileSection(sectionId) {
-                userProfileSections.forEach(section => {
-                    section.classList.remove('active');
-                    if (section.id === sectionId) {
-                        section.classList.add('active');
-                    }
-                });
-                userNavLinks.forEach(link => {
-                    link.classList.remove('active');
-                    if (link.dataset.section === sectionId && !link.classList.contains('logout-link')) { // Don't activate logout link
-                        link.classList.add('active');
-                    }
-                });
-            }
+    document.getElementById('user-dashboard-greeting').textContent =
+      `Welcome, ${user.fullname}!`;
 
-            userNavLinks.forEach(link => {
-                if (!link.id || link.id !== 'user-logout-btn') { // Exclude logout button from section toggling
-                    link.addEventListener('click', (e) => {
-                        e.preventDefault();
-                        const sectionId = link.dataset.section;
-                        showUserProfileSection(sectionId);
-                        // Update URL hash for bookmarking/linking (optional)
-                        // window.location.hash = link.getAttribute('href');
-                    });
-                }
-            });
+    document.getElementById('profile-fullname').value = user.fullname;
+    document.getElementById('profile-email').value = user.email;
+    document.getElementById('profile-phone').value = user.phone;
 
-            // Handle initial section display based on URL hash (optional)
-            // if (window.location.hash) {
-            //     const initialSectionId = window.location.hash.substring(1) + "-section";
-            //     const targetLink = document.querySelector(`.user-nav-link[href="${window.location.hash}"]`);
-            //     if (targetLink && document.getElementById(initialSectionId)) {
-            //         showUserProfileSection(initialSectionId);
-            //     } else {
-            //         showUserProfileSection('profile-details-section'); // Default
-            //     }
-            // } else {
-                showUserProfileSection('profile-details-section'); // Default view
-            // }
+  } catch (err) {
+    window.location.href = 'login.html';
+  }
+});
+</script>
+
+<script>
+document.getElementById('user-logout-btn')?.addEventListener('click', async (e) => {
+  e.preventDefault();
+
+  await fetch('backend/logout.php', {
+    credentials: 'same-origin'
+  });
+
+  window.location.href = 'login.html';
+});
+</script>
 
 
-            // Logout functionality
-            const logoutBtn = document.getElementById('user-logout-btn');
-            if (logoutBtn) {
-                logoutBtn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    if (confirm("Are you sure you want to logout?")) {
-                        localStorage.removeItem('loggedInVintageUser');
-                        // Potentially clear other session-related data
-                        alert("You have been logged out.");
-                        window.location.href = 'index.html'; // Redirect to homepage
-                    }
-                });
-            }
-            
-            // Mock update profile form submission
-            const profileForm = document.getElementById('user-profile-form');
-            if(profileForm) {
-                profileForm.addEventListener('submit', (e) => {
-                    e.preventDefault();
-                    // In a real app, send data to server
-                    alert("Profile update submitted (simulation)!");
-                });
-            }
-            
-            // Mock settings form submission
-            const settingsForm = document.getElementById('user-settings-form');
-            if(settingsForm) {
-                settingsForm.addEventListener('submit', (e) => {
-                     e.preventDefault();
-                    // In a real app, send data to server
-                    alert("Settings update submitted (simulation)!");
-                });
-            }
-            const deactivateBtn = document.getElementById('deactivate-account-btn');
-            if(deactivateBtn) {
-                deactivateBtn.addEventListener('click', () => {
-                    if(confirm("ARE YOU ABSOLUTELY SURE? This action is permanent and cannot be undone. All your data will be erased.")){
-                        if(confirm("Second confirmation: Are you certain you wish to deactivate your account?")){
-                            localStorage.removeItem('loggedInVintageUser');
-                            alert("Account deactivated (simulation). You have been logged out.");
-                            window.location.href = 'index.html';
-                        }
-                    }
-                });
-            }
-
-            // Check if mock orders/saved cars exist to hide "no items" messages
-            // This is simplified; real app would fetch data
-            if (document.getElementById('user-orders-tbody') && document.getElementById('user-orders-tbody').children.length > 0) {
-                if(document.getElementById('no-orders-message')) document.getElementById('no-orders-message').style.display = 'none';
-            } else {
-                 if(document.getElementById('no-orders-message')) document.getElementById('no-orders-message').style.display = 'block';
-            }
-
-            if (document.getElementById('user-saved-cars-grid') && document.getElementById('user-saved-cars-grid').children.length > 0) {
-                 if(document.getElementById('no-saved-cars-message')) document.getElementById('no-saved-cars-message').style.display = 'none';
-            } else {
-                 if(document.getElementById('no-saved-cars-message')) document.getElementById('no-saved-cars-message').style.display = 'block';
-            }
-
-
-        });
-        // Footer year
-        document.getElementById('current-year').textContent = new Date().getFullYear();
-    </script>
 </body>
 </html>

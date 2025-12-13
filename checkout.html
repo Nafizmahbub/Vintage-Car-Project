@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout | Vintage Rides</title>
+  <link rel="stylesheet" href="styles/styles.css">
+</head>
+<body>
+
+  <header id="navbar">
+    <div class="container">
+      <div class="logo"><a href="index.html">Vintage Rides</a></div>
+      <nav>
+        <ul id="main-navigation">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="cars.html">Cars</a></li>
+          <li><a href="cart.html">Cart</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <section class="page-header-section section-dark">
+    <div class="container text-center">
+      <h1 class="page-title">Checkout</h1>
+      <p class="lead">Confirm your info and place order.</p>
+    </div>
+  </section>
+
+  <main class="section section-light">
+    <div class="container" style="max-width:700px;">
+
+      <h2>Delivery Information</h2>
+
+      <form id="checkoutForm">
+        <label>Full Name</label>
+        <input type="text" id="fullName" name="name" required class="form-control" />
+
+        <label style="margin-top:12px;">Phone</label>
+        <input type="text" id="phone" name="phone" required class="form-control" />
+
+        <label style="margin-top:12px;">Address</label>
+        <textarea id="address" name="address" required class="form-control"></textarea>
+
+        <button type="button" id="placeOrderBtn" class="btn btn-primary" style="margin-top:16px;">
+       Place Order
+</button>
+      </form>
+
+      <div id="msg" style="margin-top:15px;"></div>
+    </div>
+  </main>
+
+  <script>
+document.getElementById("placeOrderBtn").addEventListener("click", async () => {
+  const name = document.getElementById("fullName").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const address = document.getElementById("address").value.trim();
+
+  if (!name || !phone || !address) {
+    alert("Fill all fields");
+    return;
+  }
+
+  const fd = new FormData();
+  fd.append("name", name);
+  fd.append("phone", phone);
+  fd.append("address", address);
+
+  const res = await fetch("backend/order_place.php", {
+    method: "POST",
+    body: fd
+  });
+
+  const data = await res.json();
+
+  if (data.ok) {
+    window.location.href = "order_success.html?order_id=" + data.order_id;
+  } else {
+    alert(data.message || "Order failed");
+  }
+});
+</script>
+
+</body>
+</html>

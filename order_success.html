@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order Success | Vintage Rides</title>
+  <link rel="stylesheet" href="styles/styles.css">
+</head>
+<body>
+
+  <section class="page-header-section section-dark">
+    <div class="container text-center">
+      <h1 class="page-title">✅ Order Placed Successfully!</h1>
+      <p class="lead" id="orderText">Loading...</p>
+      <a href="cars.html" class="btn btn-outline-dark" style="margin-top:15px;">Continue Shopping</a>
+    </div>
+  </section>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const orderId = params.get("order_id");
+    document.getElementById("orderText").textContent =
+      orderId ? ("Your Order ID is: " + orderId) : "Order placed!";
+  </script>
+
+</body>
+</html>

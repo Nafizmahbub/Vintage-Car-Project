@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Car Details | Vintage Rides</title>
+  <link rel="stylesheet" href="styles/styles.css" />
+</head>
+<body>
+
+  <!-- Navbar (same vibe as other pages) -->
+  <header id="navbar">
+    <div class="container">
+      <div class="logo"><a href="index.html">Vintage Rides</a></div>
+      <nav>
+        <ul id="main-navigation">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="cars.html">Cars</a></li>
+          <li><a href="compare.html">Compare</a></li>
+          <li><a href="cart.html">Cart</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Page Header -->
+  <section class="page-header-section section-dark">
+    <div class="container text-center">
+      <h1 class="page-title" id="carTitle">Car Details</h1>
+      <p class="lead" id="carSubTitle">Explore specifications, pricing and more.</p>
+    </div>
+  </section>
+
+  <main class="section section-light">
+    <div class="container" style="max-width: 1100px;">
+
+      <a href="cars.html" class="btn btn-outline-primary" style="margin-bottom:16px;">
+        ← Back to Cars
+      </a>
+
+      <!-- Details Card -->
+      <div style="display:grid; grid-template-columns: 1.1fr 0.9fr; gap:24px; align-items:start;">
+        
+        <!-- Left: Image + Description -->
+        <div class="card" style="padding:18px;">
+          <div style="border-radius:12px; overflow:hidden; background:#f5f5f5;">
+            <img id="carImage" src="" alt="Car Image" style="width:100%; height:420px; object-fit:cover; display:block;">
+          </div>
+
+          <div style="margin-top:16px;">
+            <h2 style="margin-bottom:6px;" id="carName">Loading...</h2>
+            <p style="opacity:.8; margin-top:0;" id="carMeta">—</p>
+
+            <div style="margin-top:12px;">
+              <h3 style="margin-bottom:8px;">Description</h3>
+              <p id="carDesc" style="line-height:1.6; opacity:.9;">
+                Loading description...
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Specs + Price + CTA -->
+        <div class="card" style="padding:18px;">
+          <h3 style="margin-top:0;">Specifications</h3>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-top:12px;">
+            <div class="form-control" style="padding:12px;">
+              <div style="font-size:12px; opacity:.7;">Brand</div>
+              <div id="specBrand" style="font-weight:600;">—</div>
+            </div>
+
+            <div class="form-control" style="padding:12px;">
+              <div style="font-size:12px; opacity:.7;">Model</div>
+              <div id="specModel" style="font-weight:600;">—</div>
+            </div>
+
+            <div class="form-control" style="padding:12px;">
+              <div style="font-size:12px; opacity:.7;">Year</div>
+              <div id="specYear" style="font-weight:600;">—</div>
+            </div>
+
+            <div class="form-control" style="padding:12px;">
+              <div style="font-size:12px; opacity:.7;">Mileage</div>
+              <div id="specMileage" style="font-weight:600;">—</div>
+            </div>
+
+            <div class="form-control" style="padding:12px;">
+              <div style="font-size:12px; opacity:.7;">Engine</div>
+              <div id="specEngine" style="font-weight:600;">—</div>
+            </div>
+
+            <div class="form-control" style="padding:12px;">
+              <div style="font-size:12px; opacity:.7;">Fuel</div>
+              <div id="specFuel" style="font-weight:600;">—</div>
+            </div>
+          </div>
+
+          <div style="margin-top:18px; padding:14px; border-radius:12px; background:rgba(255,0,0,0.06); border:1px solid rgba(255,0,0,0.15);">
+            <div style="font-size:12px; opacity:.7;">Price</div>
+            <div style="font-size:28px; font-weight:800;" id="carPrice">$0</div>
+          </div>
+
+          <button id="addToCartBtn" class="btn btn-primary" style="margin-top:16px; width:100%;">
+            Add to Cart
+          </button>
+
+          <div id="msg" style="margin-top:12px;"></div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // ✅ Read car id from URL
+    const params = new URLSearchParams(window.location.search);
+    const carId = params.get("id");
+
+    // ✅ Elements
+    const carTitle = document.getElementById("carTitle");
+    const carSubTitle = document.getElementById("carSubTitle");
+    const carImage = document.getElementById("carImage");
+    const carName = document.getElementById("carName");
+    const carMeta = document.getElementById("carMeta");
+    const carDesc = document.getElementById("carDesc");
+    const carPrice = document.getElementById("carPrice");
+
+    const specBrand = document.getElementById("specBrand");
+    const specModel = document.getElementById("specModel");
+    const specYear = document.getElementById("specYear");
+    const specMileage = document.getElementById("specMileage");
+    const specEngine = document.getElementById("specEngine");
+    const specFuel = document.getElementById("specFuel");
+
+    const msg = document.getElementById("msg");
+    const addToCartBtn = document.getElementById("addToCartBtn");
+
+    function money(n){
+      const num = Number(n || 0);
+      return "$" + num.toLocaleString();
+    }
+
+    async function loadCarDetails() {
+      if (!carId) {
+        carName.textContent = "Car not found (missing id).";
+        return;
+      }
+
+      try {
+        
+        
+        const res = await fetch("backend/get_car.php?id=" + carId);
+        const data = await res.json();
+
+        if (!data.ok) {
+          carName.textContent = data.message || "Failed to load car.";
+          return;
+        }
+
+        const car = data.car;
+
+        carTitle.textContent = car.car_name;
+        carSubTitle.textContent = `${car.year} • ${car.brand} • ${car.model}`;
+
+        carName.textContent = car.car_name;
+        carMeta.textContent = `${car.year} • ${car.brand} • ${car.model}`;
+
+        carDesc.textContent = car.description || "No description available.";
+
+        // image
+        carImage.src = "uploads/" + car.image;
+
+        // specs
+        specBrand.textContent = car.brand || "-";
+        specModel.textContent = car.model || "-";
+        specYear.textContent = car.year || "-";
+        specMileage.textContent = car.mileage || "-";
+        specEngine.textContent = car.engine || "-";
+        specFuel.textContent = car.fuel_type || "-";
+
+        // price
+        carPrice.textContent = money(car.price);
+
+        // add to cart
+        addToCartBtn.onclick = async () => {
+          const fd = new FormData();
+          fd.append("car_id", car.id);
+          fd.append("qty", 1);
+
+          const r = await fetch("backend/cart_add.php", {
+            method: "POST",
+            body: fd
+          });
+
+          const j = await r.json();
+          if (j.ok) {
+            msg.innerHTML = "<p style='color:green;'>✅ Added to cart!</p>";
+            setTimeout(() => window.location.href = "cart.html", 500);
+          } else {
+            msg.innerHTML = `<p style='color:red;'>❌ ${j.message || "Add to cart failed"}</p>`;
+          }
+        };
+
+      } catch (e) {
+        console.error(e);
+        carName.textContent = "Server error while loading car.";
+      }
+    }
+
+    loadCarDetails();
+  </script>
+
+</body>
+</html>

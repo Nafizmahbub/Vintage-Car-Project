@@ -1,23 +1,121 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Add New Car</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add New Car | Admin</title>
+  <link rel="stylesheet" href="styles/styles.css" />
 </head>
 <body>
-  <h2>Add New Car</h2>
-  <form action="backend/add_car.php" method="POST" enctype="multipart/form-data">
-    <input type="text" name="car_name" placeholder="Car Name" required><br>
-    <input type="text" name="brand" placeholder="Brand"><br>
-    <input type="text" name="model" placeholder="Model"><br>
-    <input type="number" name="year" placeholder="Year"><br>
-    <input type="text" name="price" placeholder="Price"><br>
-    <input type="text" name="engine" placeholder="Engine"><br>
-    <input type="text" name="fuel_type" placeholder="Fuel Type"><br>
-    <input type="text" name="mileage" placeholder="Mileage"><br>
-    <textarea name="description" placeholder="Description"></textarea><br>
-    <input type="file" name="image" accept="image/*" required><br>
-    <button type="submit">Add Car</button>
-  </form>
+
+  <!-- Navbar -->
+  <header id="navbar">
+    <div class="container">
+      <div class="logo"><a href="index.html">Vintage Rides</a></div>
+      <nav>
+        <ul id="main-navigation">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="cars.html">Cars</a></li>
+          <li><a href="admin_add_car.html" class="active">Admin</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Header -->
+  <section class="page-header-section section-dark">
+    <div class="container text-center">
+      <h1 class="page-title">Add New Car</h1>
+      <p class="lead">Upload car info to show on the website inventory.</p>
+    </div>
+  </section>
+
+  <main class="section section-light">
+    <div class="container" style="max-width: 980px;">
+
+      <div class="card" style="padding:20px;">
+        <h2 style="margin-top:0;">Car Information</h2>
+        <p style="opacity:.8; margin-top:6px;">Fill in details carefully. Fields marked optional can be left empty.</p>
+
+      
+        <form id="addCarForm" action="backend/add_car.php" method="POST" enctype="multipart/form-data"
+              style="margin-top:18px;">
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px;">
+            <div>
+              <label>Car Name</label>
+              <input name="car_name" type="text" class="form-control" required placeholder="e.g. Toyota Corolla Axio 2015" />
+            </div>
+
+            <div>
+              <label>Brand</label>
+              <input name="brand" type="text" class="form-control" required placeholder="e.g. Toyota" />
+            </div>
+
+            <div>
+              <label>Model</label>
+              <input name="model" type="text" class="form-control" required placeholder="e.g. Corolla Axio" />
+            </div>
+
+            <div>
+              <label>Year</label>
+              <input name="year" type="number" class="form-control" required placeholder="e.g. 2015" />
+            </div>
+
+            <div>
+              <label>Price ($)</label>
+              <input name="price" type="number" class="form-control" required placeholder="e.g. 3000000" />
+            </div>
+
+            <div>
+              <label>Mileage (Optional)</label>
+              <input name="mileage" type="text" class="form-control" placeholder="e.g. 40,000 km" />
+            </div>
+
+            <div>
+              <label>Engine (Optional)</label>
+              <input name="engine" type="text" class="form-control" placeholder="e.g. 1.5L Petrol" />
+            </div>
+
+            <div>
+              <label>Fuel Type (Optional)</label>
+              <input name="fuel_type" type="text" class="form-control" placeholder="e.g. Petrol / Diesel / Hybrid" />
+            </div>
+          </div>
+
+          <div style="margin-top:14px;">
+            <label>Description</label>
+            <textarea name="description" class="form-control" rows="4"
+                      placeholder="Write short description..."></textarea>
+          </div>
+
+          <div style="margin-top:14px;">
+            <label>Car Image</label>
+            <input name="image" type="file" class="form-control" accept="image/*" required />
+            <small style="opacity:.75;">Recommended: JPG/PNG, clear front view image.</small>
+          </div>
+
+          <div style="display:flex; gap:10px; margin-top:18px;">
+            <button type="submit" class="btn btn-primary">✅ Add Car</button>
+            <a href="cars.html" class="btn btn-outline-primary">← Back to Cars</a>
+          </div>
+
+          <div id="msg" style="margin-top:12px;"></div>
+        </form>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    // (Optional) frontend validation message
+    const form = document.getElementById("addCarForm");
+    const msg = document.getElementById("msg");
+
+    form.addEventListener("submit", () => {
+      msg.innerHTML = "<p style='color:green;'>Uploading... please wait</p>";
+    });
+  </script>
+
 </body>
 </html>

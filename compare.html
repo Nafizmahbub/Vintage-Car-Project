@@ -211,51 +211,105 @@
     </div>
 
     <!-- JavaScript files -->
-    <script src="js/script.js"></script>
+  <!-- <script src="js/script.js"></script> -->
     <script>
-        // Small inline script to set current year in footer
-        document.getElementById('current-year').textContent = new Date().getFullYear();
+document.getElementById('current-year').textContent = new Date().getFullYear();
 
-        // Specific compare page JS for feedback, if not handled in main script.
-        const compareForm = document.getElementById('compare-form');
-        const compareBtn = document.getElementById('compare-btn');
-        const compareFeedback = document.getElementById('compare-form-feedback');
-        const car1Select = document.getElementById('compare-car1');
-        const car2Select = document.getElementById('compare-car2');
-        const compareHeaderCar1 = document.getElementById('compare-header-car1');
-        const compareHeaderCar2 = document.getElementById('compare-header-car2');
+const compareBtn = document.getElementById("compare-btn");
+const compareFeedback = document.getElementById("compare-form-feedback");
+const car1Select = document.getElementById("compare-car1");
+const car2Select = document.getElementById("compare-car2");
+
+const compareHeaderCar1 = document.getElementById("compare-header-car1");
+const compareHeaderCar2 = document.getElementById("compare-header-car2");
+const resultBody = document.getElementById("comparison-result-table");
 
 
-        if(compareBtn) {
-            compareBtn.addEventListener('click', function() {
-                const car1Value = car1Select.value;
-                const car2Value = car2Select.value;
-                let message = "";
+async function loadCarsIntoDropdown() {
+  try {
+    const res = await fetch("backend/list_cars.php");
+    const cars = await res.json(); 
 
-                if (!car1Value || !car2Value) {
-                    message = "Please select two cars to compare.";
-                } else if (car1Value === car2Value) {
-                    message = "Please select two different cars for comparison.";
-                }
-                
-                if(message) {
-                    compareFeedback.textContent = message;
-                    // Clear table headers if an error occurs before comparison
-                    if(compareHeaderCar1) compareHeaderCar1.textContent = "Vehicle 1";
-                    if(compareHeaderCar2) compareHeaderCar2.textContent = "Vehicle 2";
-                } else {
-                    compareFeedback.textContent = ""; // Clear previous error messages
-                    // Update table headers with selected car names
-                    if(compareHeaderCar1 && car1Select.options[car1Select.selectedIndex]) compareHeaderCar1.textContent = car1Select.options[car1Select.selectedIndex].text;
-                    if(compareHeaderCar2 && car2Select.options[car2Select.selectedIndex]) compareHeaderCar2.textContent = car2Select.options[car2Select.selectedIndex].text;
-                }
-                // The actual comparison logic and table rendering are in script.js's handleComparison()
-            });
-        }
-         // Clear feedback when selections change
-        if (car1Select) car1Select.addEventListener('change', () => { if(compareFeedback) compareFeedback.textContent = ''; });
-        if (car2Select) car2Select.addEventListener('change', () => { if(compareFeedback) compareFeedback.textContent = ''; });
+    if (!Array.isArray(cars) || cars.length === 0) {
+      car1Select.innerHTML = `<option value="">No cars available</option>`;
+      car2Select.innerHTML = `<option value="">No cars available</option>`;
+      return;
+    }
 
-    </script>
+    const options = cars.map(c =>
+      `<option value="${c.id}">${c.car_name} ($${c.price})</option>`
+    ).join("");
+
+    car1Select.innerHTML = `<option value="">Select Car 1</option>` + options;
+    car2Select.innerHTML = `<option value="">Select Car 2</option>` + options;
+
+  } catch (e) {
+    console.error(e);
+    car1Select.innerHTML = `<option value="">Error loading cars</option>`;
+    car2Select.innerHTML = `<option value="">Error loading cars</option>`;
+  }
+}
+
+
+
+function renderComparisonTable(car1, car2) {
+  // Header name set
+  compareHeaderCar1.textContent = car1.car_name || "Vehicle 1";
+  compareHeaderCar2.textContent = car2.car_name || "Vehicle 2";
+
+  
+  const rows = [
+    ["Price", `$${car1.price}`, `$${car2.price}`],
+
+    ["Year", car1.year ?? "-", car2.year ?? "-"],
+  ];
+
+  resultBody.innerHTML = rows.map(r => `
+    <tr>
+      <th scope="row">${r[0]}</th>
+      <td>${r[1]}</td>
+      <td>${r[2]}</td>
+    </tr>
+  `).join("");
+}
+
+//  Compare button click handler
+compareBtn.addEventListener("click", async () => {
+  const car1Id = car1Select.value;
+  const car2Id = car2Select.value;
+
+  if (!car1Id || !car2Id) {
+    compareFeedback.textContent = "Please select two cars to compare.";
+    return;
+  }
+  if (car1Id === car2Id) {
+    compareFeedback.textContent = "Please select two different cars.";
+    return;
+  }
+
+  compareFeedback.textContent = "";
+
+  try {
+    
+    const res = await fetch(`backend/compare.php?car1=${car1Id}&car2=${car2Id}`);
+    const data = await res.json();
+
+    if (!data.ok) {
+      alert(data.message || "Compare failed");
+      return;
+    }
+
+    renderComparisonTable(data.car1, data.car2);
+
+  } catch (e) {
+    console.error(e);
+    alert("Compare failed (server error).");
+  }
+});
+
+// page load এ dropdown load
+document.addEventListener("DOMContentLoaded", loadCarsIntoDropdown);
+</script>
+
 </body>
 </html>
