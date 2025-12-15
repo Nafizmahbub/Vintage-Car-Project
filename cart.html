@@ -35,20 +35,29 @@
                     <span class="sr-only">Toggle Navigation</span>
                 </button>
                 <!-- Main navigation list -->
-                <ul id="main-navigation">
-                    <li><a href="index.html" class="active">Home</a></li>
-                    <li><a href="cars.html">Cars</a></li>
-                    <li><a href="compare.html">Compare</a></li>
-                    <li><a href="about.html">About Us</a></li>
-                    <li><a href="contact.html">Contact</a></li>
-                    <li class="nav-action-item nav-action-login"><a href="login.html" class="nav-login-btn" id="nav-auth-link">Login / Register</a></li>
-                    <li class="nav-action-item nav-action-cart">
-                        <a href="cart.html" class="nav-cart-btn" aria-label="View Shopping Cart">
-                            <i class="fas fa-shopping-cart"></i>
-                            <span id="cart-item-count" class="cart-item-count" aria-live="polite">0</span>
-                        </a>
-                    </li>
-                </ul>
+          <ul id="main-navigation">
+  <li><a href="index.html">Home</a></li>
+  <li><a href="cars.html">Cars</a></li>
+  <li><a href="compare.html">Compare</a></li>
+  <li><a href="about.html">About Us</a></li>
+  <li><a href="contact.html">Contact</a></li>
+
+  <li class="nav-action-item nav-action-login">
+    <a href="login.html" class="nav-login-btn" id="nav-auth-link">Login / Register</a>
+  </li>
+
+  <li class="nav-action-item nav-action-profile" style="display:none;">
+    <a href="profile.html" class="nav-profile-btn" id="nav-profile-link">My Profile</a>
+  </li>
+
+  <li class="nav-action-item nav-action-cart">
+    <a href="cart.html" class="nav-cart-btn" aria-label="View Shopping Cart">
+      <i class="fas fa-shopping-cart"></i>
+      <span id="cart-item-count" class="cart-item-count" aria-live="polite">0</span>
+    </a>
+  </li>
+</ul>
+
             </nav>
         </div>
     </header>
@@ -293,6 +302,8 @@
     </div>
 
     <!-- JavaScript files -->
+
+
       
     <script>
         // Small inline script to set current year in footer
@@ -332,7 +343,14 @@ fetch("backend/cart_get.php")
     const taxEl = document.getElementById("cart-tax");
     const checkoutBtn = document.getElementById("checkout-btn");
 
+        // Update cart icon count (header)
+    const countEl = document.getElementById("cart-item-count");
+    const count = (d.items || []).reduce((sum, it) => sum + (parseInt(it.qty) || 0), 0);
+    if (countEl) countEl.textContent = count;
+
+
     if (!tbody) return;
+
 
     if (!d.ok) {
       tbody.innerHTML = `<tr><td colspan="6" class="text-center p-5">Cart load failed</td></tr>`;
@@ -416,6 +434,31 @@ if (checkoutBtn) {
     window.location.href = "checkout.html";
   });
 }
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const loginLi = document.querySelector(".nav-action-login");
+  const profileLi = document.querySelector(".nav-action-profile");
+  if (!loginLi || !profileLi) return;
+
+  try {
+    const res = await fetch("backend/me.php");
+    if (!res.ok) throw new Error("Not logged in");
+
+    const data = await res.json();
+    if (data.ok) {
+      loginLi.style.display = "none";
+      profileLi.style.display = "list-item";
+    } else {
+      loginLi.style.display = "list-item";
+      profileLi.style.display = "none";
+    }
+  } catch (e) {
+    loginLi.style.display = "list-item";
+    profileLi.style.display = "none";
+  }
+});
 </script>
 
 

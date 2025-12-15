@@ -1251,7 +1251,7 @@ async function updateCartBadge() {
   if (!badge) return;
 
   try {
-    const res = await fetch("backend/cart_get.php", { cache: "no-store" });
+    const res = await  ("backend/cart_get.php", { cache: "no-store" });
     const data = await res.json();
 
     if (!data.ok) {
@@ -1271,3 +1271,19 @@ async function updateCartBadge() {
 }
 
 document.addEventListener("DOMContentLoaded", updateCartBadge);
+
+document.addEventListener("DOMContentLoaded", function () {
+  fetch("backend/cart_get.php")
+    .then(r => r.json())
+    .then(data => {
+      const items = data.items || [];
+      const count = items.reduce(
+        (sum, item) => sum + (parseInt(item.qty) || 0),
+        0
+      );
+
+      const el = document.getElementById("cart-count");
+      if (el) el.innerText = count;
+    })
+    .catch(err => console.log("Cart count error:", err));
+});
